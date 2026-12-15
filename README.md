@@ -1,14 +1,4 @@
 
----
-title: AeroPredict AI
-emoji: 🌍
-colorFrom: green
-colorTo: blue
-sdk: gradio
-sdk_version: 6.0.0
-app_file: app.py
-pinned: false
----
 
 # 🌍 AeroPredict AI
 ## Air Pollution Death Rate Forecasting Using RNN and LSTM
