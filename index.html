@@ -1,143 +1,101 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AeroPredict AI | Air Pollution Forecasting</title>
-<meta name="description" content="Air Pollution Death Rate Forecasting using Simple RNN and LSTM Deep Learning Models.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
 :root {
- --bg:#07131c; --panel:#0e202b; --panel2:#132a36;
- --text:#edf6f5; --muted:#a0b5bd; --green:#65dfb2;
- --blue:#70c9e8; --line:rgba(255,255,255,.1);
+  --bg:#07131c;
+  --panel:#0e202b;
+  --text:#edf6f5;
+  --muted:#a0b5bd;
+  --green:#65dfb2;
+  --line:rgba(255,255,255,.1);
 }
 *{margin:0;padding:0;box-sizing:border-box;scroll-behavior:smooth}
-body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
 a{text-decoration:none;color:inherit}
-button{font:inherit;cursor:pointer}
 .container{width:min(1160px,90%);margin:auto}
-nav{height:76px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20;background:rgba(7,19,28,.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding:0 5%}
-.logo{font-family:Manrope,sans-serif;font-size:23px;font-weight:800;color:var(--green)}
-.logo span{color:white}
-.navlinks{display:flex;gap:25px;align-items:center;font-size:13px;color:var(--muted)}
+nav{padding:20px 5%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#07131cf5;z-index:10;border-bottom:1px solid var(--line)}
+.logo{font-size:24px;font-weight:bold;color:var(--green)}
+.navlinks{display:flex;gap:20px;flex-wrap:wrap}
+.navlinks a{font-size:13px;color:var(--muted)}
 .navlinks a:hover{color:var(--green)}
-.nav-actions{display:flex;gap:10px}
-.btn{display:inline-flex;justify-content:center;align-items:center;padding:11px 19px;border-radius:9px;font-weight:700;font-size:13px;border:1px solid var(--line);transition:.25s}
-.btn-primary{background:var(--green);color:#062019;border:0}
-.btn-primary:hover{background:#8af0c9;transform:translateY(-2px)}
-.btn-outline:hover{border-color:var(--green);color:var(--green)}
-.menu{display:none;background:none;border:0;color:white;font-size:25px}
-.hero{min-height:650px;display:flex;align-items:center;position:relative;overflow:hidden;background:linear-gradient(90deg,rgba(7,19,28,.98),rgba(7,19,28,.75)),url('https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=1800&q=85') center/cover}
-.hero:after{content:"";position:absolute;width:450px;height:450px;border-radius:50%;background:#49c99b;filter:blur(150px);opacity:.13;right:5%;top:10%}
-.hero-content{position:relative;z-index:1;max-width:750px;padding:90px 0}
-.eyebrow{color:var(--green);font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
-.hero h1{font-family:Manrope,sans-serif;font-size:clamp(38px,6vw,68px);line-height:1.12;margin:22px 0}
-.hero h1 span{color:var(--green)}
-.hero p{color:#c1d0d5;max-width:620px;font-size:17px;margin-bottom:30px}
-.hero-buttons{display:flex;gap:12px;flex-wrap:wrap}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-top:-45px;position:relative;z-index:2}
-.stat{background:var(--panel);border:1px solid var(--line);padding:24px;border-radius:14px;text-align:center}
-.stat h3{font-size:29px;color:var(--green);font-family:Manrope}
-.stat p{font-size:12px;color:var(--muted)}
-section{padding:100px 0}
-.section-label{color:var(--green);font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
-.section-title{font:800 clamp(28px,4vw,42px) Manrope;margin:12px 0 16px;line-height:1.2}
-.section-desc{color:var(--muted);max-width:720px}
-.section-head{margin-bottom:42px}
-.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:55px;align-items:center}
-.about-visual{min-height:350px;border-radius:18px;background:linear-gradient(135deg,rgba(7,19,28,.15),rgba(7,19,28,.7)),url('https://images.unsplash.com/photo-1473448912268-2022ce9509d8?auto=format&fit=crop&w=1000&q=85') center/cover;display:flex;align-items:end;padding:25px}
-.visual-tag{background:rgba(7,19,28,.8);padding:16px 20px;border-radius:10px;border:1px solid var(--line)}
-.visual-tag strong{color:var(--green);font-size:22px;display:block}
-.about-text p{color:var(--muted);margin:14px 0}
-.check{color:var(--green);margin-right:8px}
-.features{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:35px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:25px;transition:.25s}
-.card:hover{transform:translateY(-5px);border-color:rgba(101,223,178,.5)}
-.card-icon{font-size:26px;margin-bottom:14px}
-.card h3{font:700 18px Manrope;margin-bottom:9px}
-.card p{color:var(--muted);font-size:14px}
-.dark-section{background:#0a1a24}
-.dataset-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-.dataset-item{padding:22px;background:var(--panel2);border-radius:12px;border:1px solid var(--line)}
-.dataset-item strong{display:block;color:var(--green);font:800 24px Manrope}
+.btn{display:inline-block;padding:11px 18px;border-radius:8px;font-weight:bold;font-size:13px;border:1px solid var(--line)}
+.btn-primary{background:var(--green);color:#062019}
+.hero{min-height:570px;display:flex;align-items:center;background:linear-gradient(90deg,#07131cf5,#07131c99),url('https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=1800&q=85') center/cover}
+.hero-content{padding:90px 0;max-width:750px}
+.eyebrow,.section-label{color:var(--green);font-size:12px;font-weight:bold;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(38px,6vw,66px);line-height:1.15;margin:20px 0}
+h1 span{color:var(--green)}
+.hero p{color:#c1d0d5;font-size:17px;margin-bottom:25px}
+section{padding:85px 0}
+.section-title{font-size:38px;margin:12px 0}
+.section-desc,p{color:var(--muted)}
+.stats,.features,.dataset-grid,.method-grid,.model-grid,.resources{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.stats{grid-template-columns:repeat(4,1fr);margin-top:-35px;position:relative}
+.stat,.card,.resource,.dataset-item,.model-card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:23px}
+.stat{text-align:center}
+.stat h3{font-size:27px;color:var(--green)}
+.stat p{font-size:12px}
+.card h3,.resource h3,.model-card h3{margin-bottom:10px}
+.card p,.resource p,.model-card p{font-size:14px}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.about-visual{min-height:330px;border-radius:15px;background:linear-gradient(#07131c55,#07131c99),url('https://images.unsplash.com/photo-1473448912268-2022ce9509d8?auto=format&fit=crop&w=1000&q=85') center/cover}
+.dataset-item strong{display:block;color:var(--green);font-size:25px}
 .dataset-item span{font-size:12px;color:var(--muted)}
-.method-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.method-number{font-size:30px;color:var(--green);font-weight:800;margin-bottom:12px}
-.model-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.model-card{background:var(--panel);padding:27px;border:1px solid var(--line);border-radius:15px}
-.model-card h3{font:800 21px Manrope;margin:10px 0}
-.model-card p{font-size:13px;color:var(--muted)}
-.model-card .tag{display:inline-block;font-size:11px;padding:5px 9px;background:#183a3b;color:var(--green);border-radius:30px}
-.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:13px;margin-top:25px}
-table{width:100%;border-collapse:collapse;min-width:580px;background:var(--panel)}
-th,td{padding:16px;text-align:left;border-bottom:1px solid var(--line);font-size:13px}
-th{color:var(--green);background:var(--panel2)}
-td{color:#d3e0e3}
-.best{color:var(--green);font-weight:800}
-.note{margin-top:20px;padding:18px;border-left:3px solid var(--green);background:var(--panel);color:var(--muted);font-size:13px}
-.demo-box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.method-number{font-size:30px;color:var(--green);font-weight:bold}
+.model-card .tag{color:var(--green);font-size:12px}
+.dark-section{background:#0a1a24}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin-top:20px}
+table{width:100%;border-collapse:collapse;min-width:550px;background:var(--panel)}
+th,td{padding:15px;text-align:left;border-bottom:1px solid var(--line);font-size:13px}
+th{color:var(--green);background:#132a36}
+.best{color:var(--green);font-weight:bold}
+.note{margin-top:20px;padding:18px;background:var(--panel);border-left:3px solid var(--green);font-size:13px}
+.demo-box,.video-box{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px}
 .demo-frame{width:100%;height:650px;border:0;border-radius:10px;background:white}
-.demo-fallback{padding:20px;color:var(--muted)}
-.resources{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}
-.resource{padding:23px;border:1px solid var(--line);border-radius:13px;background:var(--panel)}
-.resource a{color:var(--green);font-weight:700;font-size:13px}
-.resource p{font-size:13px;color:var(--muted);margin:9px 0}
-footer{padding:35px 0;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
-.footer-inner{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
-.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:50;align-items:center;justify-content:center;padding:20px}
-.modal.active{display:flex}
-.modal-box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:30px;width:min(420px,100%);position:relative}
-.modal-box h2{font:800 25px Manrope;margin-bottom:5px}
-.modal-box p{font-size:13px;color:var(--muted);margin-bottom:20px}
-.modal-box input{width:100%;padding:13px;margin:7px 0;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:white}
-.modal-box .btn{width:100%;margin-top:12px}
-.close{position:absolute;right:18px;top:12px;background:none;border:0;color:white;font-size:25px}
-.form-note{font-size:11px!important;margin-top:12px!important}
-@media(max-width:850px){
- .navlinks{display:none;position:absolute;top:76px;left:0;width:100%;background:var(--panel);padding:25px;flex-direction:column}
- .navlinks.open{display:flex}.menu{display:block}
- .nav-actions .btn{padding:9px 11px;font-size:11px}
- .about-grid{grid-template-columns:1fr}.features,.method-grid,.model-grid,.resources{grid-template-columns:1fr 1fr}
- .stats,.dataset-grid{grid-template-columns:repeat(2,1fr)}
+.video-frame{width:100%;aspect-ratio:16/9;border:0;border-radius:10px}
+.resource a{color:var(--green);font-weight:bold;font-size:13px;display:inline-block;margin-top:8px}
+footer{padding:35px 5%;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+@media(max-width:800px){
+ .navlinks{gap:10px;justify-content:center}
+ .about-grid{grid-template-columns:1fr}
+ .features,.dataset-grid,.method-grid,.model-grid,.resources{grid-template-columns:1fr 1fr}
+ .stats{grid-template-columns:1fr 1fr}
 }
 @media(max-width:550px){
- .nav-actions{display:none}.features,.method-grid,.model-grid,.resources{grid-template-columns:1fr}
- .hero{min-height:590px}.hero-content{padding:65px 0}
- section{padding:70px 0}.demo-frame{height:650px}
+ nav{align-items:flex-start;flex-direction:column;gap:12px}
+ .navlinks{justify-content:flex-start}
+ .features,.dataset-grid,.method-grid,.model-grid,.resources{grid-template-columns:1fr}
+ section{padding:60px 0}
+ .demo-frame{height:600px}
 }
 </style>
 </head>
 <body>
 
 <nav>
- <a href="#home" class="logo">Aero<span>Predict</span> AI</a>
- <div class="navlinks" id="navlinks">
-  <a href="#home">Home</a><a href="#about">About</a>
-  <a href="#dataset">Dataset</a><a href="#methodology">Methodology</a>
-  <a href="#models">Models & Results</a><a href="#demo">Live Demo</a>
+ <a href="#home" class="logo">AeroPredict AI</a>
+ <div class="navlinks">
+  <a href="#home">Home</a>
+  <a href="#about">About</a>
+  <a href="#dataset">Dataset</a>
+  <a href="#methodology">Methodology</a>
+  <a href="#models">Models</a>
+  <a href="#demo">Live Demo</a>
+  <a href="#resources">Resources</a>
  </div>
- <div class="nav-actions">
-  <button class="btn btn-outline" onclick="openModal('login')">Login</button>
-  <button class="btn btn-primary" onclick="openModal('signup')">Sign Up</button>
- </div>
- <button class="menu" onclick="toggleMenu()">☰</button>
 </nav>
 
 <header class="hero" id="home">
- <div class="container">
-  <div class="hero-content">
-   <div class="eyebrow">Deep Learning · Time Series Forecasting</div>
-   <h1>Understanding Pollution.<br><span>Forecasting Its Impact.</span></h1>
-   <p>Exploring historical air pollution-related death rates and forecasting future trends using Simple RNN and LSTM deep learning models.</p>
-   <div class="hero-buttons">
-    <a class="btn btn-primary" href="#demo">Explore Live Demo ↗</a>
-    <a class="btn btn-outline" href="#about">Discover Project</a>
-   </div>
-  </div>
+ <div class="container hero-content">
+  <div class="eyebrow">Deep Learning · Time Series Forecasting</div>
+  <h1>Understanding Pollution.<br><span>Forecasting Its Impact.</span></h1>
+  <p>Exploring historical air pollution-related death rates and forecasting future trends using Simple RNN and LSTM deep learning models.</p>
+  <a class="btn btn-primary" href="#demo">Explore Live Demo ↗</a>
+  <a class="btn" href="#about">Discover Project</a>
  </div>
 </header>
 
@@ -152,34 +110,32 @@ footer{padding:35px 0;border-top:1px solid var(--line);color:var(--muted);font-s
 
 <section id="about">
  <div class="container about-grid">
-  <div class="about-visual">
-   <div class="visual-tag"><strong>1990–2017</strong><span>Historical time-series analysis</span></div>
-  </div>
-  <div class="about-text">
+  <div class="about-visual"></div>
+  <div>
    <div class="section-label">About the Project</div>
    <h2 class="section-title">Forecasting the Impact of Air Pollution</h2>
    <p>This project investigates historical air pollution-related death-rate trends across countries and aggregate entities. It applies deep learning time-series models to learn patterns from historical observations.</p>
+   <br>
    <p>The main objective is to compare Simple RNN, LSTM V1 and feature-engineered LSTM V2 against a Persistence Baseline.</p>
-   <p><span class="check">✓</span>Historical trend analysis</p>
-   <p><span class="check">✓</span>Chronological time-series evaluation</p>
-   <p><span class="check">✓</span>Model comparison and error analysis</p>
+   <br>
+   <p>✓ Historical trend analysis</p>
+   <p>✓ Chronological time-series evaluation</p>
+   <p>✓ Model comparison and error analysis</p>
   </div>
  </div>
- <div class="container features">
-  <div class="card"><div class="card-icon">🌍</div><h3>Global Perspective</h3><p>Historical observations from 231 countries, regions and aggregate entities.</p></div>
-  <div class="card"><div class="card-icon">📈</div><h3>Time-Series Learning</h3><p>Previous ten observations are used to learn temporal patterns and forecast the next year.</p></div>
-  <div class="card"><div class="card-icon">🧠</div><h3>Deep Learning</h3><p>Simple RNN and two LSTM approaches are evaluated against a simple baseline.</p></div>
+ <div class="container features" style="margin-top:35px">
+  <div class="card"><h3>🌍 Global Perspective</h3><p>Historical observations from 231 countries, regions and aggregate entities.</p></div>
+  <div class="card"><h3>📈 Time-Series Learning</h3><p>Previous ten observations are used to learn temporal patterns and forecast the next year.</p></div>
+  <div class="card"><h3>🧠 Deep Learning</h3><p>Simple RNN and two LSTM approaches are evaluated against a simple baseline.</p></div>
  </div>
 </section>
 
 <section class="dark-section" id="dataset">
  <div class="container">
-  <div class="section-head">
-   <div class="section-label">Dataset Overview</div>
-   <h2 class="section-title">The Data Behind the Research</h2>
-   <p class="section-desc">The project uses a secondary dataset collected from Kaggle, containing historical air pollution death-rate observations.</p>
-  </div>
-  <div class="dataset-grid">
+  <div class="section-label">Dataset Overview</div>
+  <h2 class="section-title">The Data Behind the Research</h2>
+  <p class="section-desc">The project uses a Kaggle dataset containing historical air pollution death-rate observations.</p>
+  <div class="dataset-grid" style="margin-top:30px">
    <div class="dataset-item"><strong>6,468</strong><span>Total records</span></div>
    <div class="dataset-item"><strong>231</strong><span>Total entities</span></div>
    <div class="dataset-item"><strong>28 Years</strong><span>1990 to 2017</span></div>
@@ -188,19 +144,17 @@ footer{padding:35px 0;border-top:1px solid var(--line);color:var(--muted);font-s
   <div class="card" style="margin-top:20px">
    <h3>Target Variable</h3>
    <p>Age-standardized air pollution death rate.</p>
-   <p style="margin-top:12px">Dataset source: <a style="color:var(--green)" href="https://www.kaggle.com/datasets/pavan9065/air-pollution" target="_blank">Kaggle – Air Pollution Dataset ↗</a></p>
+   <a style="color:var(--green)" href="https://www.kaggle.com/datasets/pavan9065/air-pollution" target="_blank">Kaggle Dataset ↗</a>
   </div>
  </div>
 </section>
 
 <section id="methodology">
  <div class="container">
-  <div class="section-head">
-   <div class="section-label">Project Workflow</div>
-   <h2 class="section-title">Methodology</h2>
-   <p class="section-desc">A chronological workflow was followed to prepare the historical data, train forecasting models and evaluate their performance.</p>
-  </div>
-  <div class="method-grid">
+  <div class="section-label">Project Workflow</div>
+  <h2 class="section-title">Methodology</h2>
+  <p class="section-desc">A chronological workflow was followed to prepare the historical data, train forecasting models and evaluate their performance.</p>
+  <div class="method-grid" style="margin-top:30px">
    <div class="card"><div class="method-number">01</div><h3>Data Collection & EDA</h3><p>Dataset inspection, missing values, duplicates, distributions and historical trends.</p></div>
    <div class="card"><div class="method-number">02</div><h3>Preprocessing</h3><p>Missing-value handling, chronological sorting, feature selection and scaling.</p></div>
    <div class="card"><div class="method-number">03</div><h3>Sequence Preparation</h3><p>Previous ten time steps are used as input to forecast the next year's target.</p></div>
@@ -213,134 +167,111 @@ footer{padding:35px 0;border-top:1px solid var(--line);color:var(--muted);font-s
 
 <section class="dark-section" id="models">
  <div class="container">
-  <div class="section-head">
-   <div class="section-label">Deep Learning Models</div>
-   <h2 class="section-title">Models & Experiments</h2>
-   <p class="section-desc">Three recurrent deep learning approaches were evaluated alongside a Persistence Baseline.</p>
-  </div>
-  <div class="model-grid">
+  <div class="section-label">Deep Learning Models</div>
+  <h2 class="section-title">Models & Experiments</h2>
+  <div class="model-grid" style="margin-top:30px">
    <div class="model-card"><span class="tag">Model 01</span><h3>Simple RNN</h3><p>A recurrent neural network designed to learn sequential patterns from historical observations.</p></div>
    <div class="model-card"><span class="tag">Model 02</span><h3>LSTM V1</h3><p>Long Short-Term Memory model designed to learn temporal dependencies in sequential data.</p></div>
    <div class="model-card"><span class="tag">Model 03</span><h3>LSTM V2</h3><p>Feature-engineered LSTM using yearly change, percentage change, rolling mean and rolling standard deviation.</p></div>
   </div>
 
-  <div style="margin-top:65px">
-   <div class="section-label">Experimental Results</div>
-   <h2 class="section-title">Validation Performance</h2>
-   <div class="table-wrap"><table>
-    <thead><tr><th>Model</th><th>MAE ↓</th><th>RMSE ↓</th><th>R² ↑</th></tr></thead>
-    <tbody>
-     <tr><td>Simple RNN</td><td>2.8735</td><td>3.9194</td><td>0.9940</td></tr>
-     <tr><td>LSTM V1</td><td>2.3171</td><td>3.1873</td><td>0.9961</td></tr>
-     <tr><td>LSTM V2</td><td>2.1623</td><td>3.2448</td><td>0.9959</td></tr>
-     <tr class="best"><td>Persistence Baseline</td><td>1.8877</td><td>2.4564</td><td>0.9977</td></tr>
-    </tbody>
-   </table></div>
-  </div>
+  <h2 class="section-title" style="margin-top:55px">Validation Performance</h2>
+  <div class="table-wrap"><table>
+   <thead><tr><th>Model</th><th>MAE ↓</th><th>RMSE ↓</th><th>R² ↑</th></tr></thead>
+   <tbody>
+    <tr><td>Simple RNN</td><td>2.8735</td><td>3.9194</td><td>0.9940</td></tr>
+    <tr><td>LSTM V1</td><td>2.3171</td><td>3.1873</td><td>0.9961</td></tr>
+    <tr><td>LSTM V2</td><td>2.1623</td><td>3.2448</td><td>0.9959</td></tr>
+    <tr class="best"><td>Persistence Baseline</td><td>1.8877</td><td>2.4564</td><td>0.9977</td></tr>
+   </tbody>
+  </table></div>
 
-  <div style="margin-top:45px">
-   <h2 class="section-title">Testing Performance</h2>
-   <div class="table-wrap"><table>
-    <thead><tr><th>Model</th><th>MAE ↓</th><th>RMSE ↓</th><th>R² ↑</th></tr></thead>
-    <tbody>
-     <tr><td>Simple RNN</td><td>2.6912</td><td>3.5712</td><td>0.9943</td></tr>
-     <tr><td>LSTM V1</td><td>2.0230</td><td>2.6949</td><td>0.9967</td></tr>
-     <tr><td>LSTM V2</td><td>1.9772</td><td>2.8135</td><td>0.9964</td></tr>
-     <tr class="best"><td>Persistence Baseline</td><td>1.6247</td><td>2.1258</td><td>0.9980</td></tr>
-    </tbody>
-   </table></div>
-   <div class="note"><strong style="color:var(--green)">Key Finding:</strong> The Persistence Baseline achieved the best overall validation and testing results. LSTM V2 slightly improved test MAE over LSTM V1, but its RMSE was higher. These results highlight the strong year-to-year continuity in the historical data.</div>
-  </div>
+  <h2 class="section-title" style="margin-top:45px">Testing Performance</h2>
+  <div class="table-wrap"><table>
+   <thead><tr><th>Model</th><th>MAE ↓</th><th>RMSE ↓</th><th>R² ↑</th></tr></thead>
+   <tbody>
+    <tr><td>Simple RNN</td><td>2.6912</td><td>3.5712</td><td>0.9943</td></tr>
+    <tr><td>LSTM V1</td><td>2.0230</td><td>2.6949</td><td>0.9967</td></tr>
+    <tr><td>LSTM V2</td><td>1.9772</td><td>2.8135</td><td>0.9964</td></tr>
+    <tr class="best"><td>Persistence Baseline</td><td>1.6247</td><td>2.1258</td><td>0.9980</td></tr>
+   </tbody>
+  </table></div>
+  <div class="note"><strong style="color:var(--green)">Key Finding:</strong> The Persistence Baseline achieved the best overall validation and testing results. LSTM V2 slightly improved test MAE over LSTM V1, but its RMSE was higher. These results highlight the strong year-to-year continuity in the historical data.</div>
  </div>
 </section>
 
 <section id="demo">
  <div class="container">
-  <div class="section-head">
-   <div class="section-label">Interactive Application</div>
-   <h2 class="section-title">Live Forecasting Demo</h2>
-   <p class="section-desc">Explore the deployed forecasting application hosted on Hugging Face Spaces.</p>
-  </div>
-  <div class="demo-box">
-   <iframe class="demo-frame"
-    src="https://sanachoudhary363-air-pollution-death-rate-forecasting.hf.space"
-    title="Air Pollution Forecasting Application"
-    loading="lazy"
-    allow="clipboard-write"
-    allowfullscreen></iframe>
-   <div class="demo-fallback">If the application does not load, <a style="color:var(--green)" href="https://huggingface.co/spaces/sanachoudhary363/air-pollution-death-rate-forecasting" target="_blank">open the Hugging Face demo directly ↗</a>.</div>
+  <div class="section-label">Interactive Application</div>
+  <h2 class="section-title">Live Forecasting Demo</h2>
+  <p class="section-desc">Explore the deployed forecasting application hosted on Hugging Face Spaces.</p>
+  <div class="demo-box" style="margin-top:25px">
+   <iframe class="demo-frame" src="https://sanachoudhary363-air-pollution-death-rate-forecasting.hf.space" title="Air Pollution Forecasting Application" loading="lazy"></iframe>
+   <p style="margin-top:15px">If the demo does not load, <a style="color:var(--green)" href="https://huggingface.co/spaces/sanachoudhary363/air-pollution-death-rate-forecasting" target="_blank">open it directly ↗</a>.</p>
   </div>
  </div>
 </section>
 
-<section class="dark-section" id="resources">
+<section class="dark-section" id="video">
  <div class="container">
-  <div class="section-head">
-   <div class="section-label">Project Links</div>
-   <h2 class="section-title">Explore Project Resources</h2>
-   <p class="section-desc">Access the source code, original dataset and deployed application.</p>
+  <div class="section-label">Project Walkthrough</div>
+  <h2 class="section-title">Watch the Project Video</h2>
+  <div class="video-box" style="margin-top:25px">
+   <iframe class="video-frame" src="https://www.youtube-nocookie.com/embed/zoi__KPSJY0" title="AeroPredict AI project walkthrough" loading="lazy" allowfullscreen></iframe>
   </div>
-  <div class="resources">
-   <div class="resource"><h3>💻 GitHub Repository</h3><p>Project source code, notebook and saved model files.</p><a href="https://github.com/Kashaf12609/Air-pollution-deathRate-forecasting" target="_blank">View Repository ↗</a></div>
-   <div class="resource"><h3>📊 Kaggle Dataset</h3><p>Original air pollution dataset used in this research.</p><a href="https://www.kaggle.com/datasets/pavan9065/air-pollution" target="_blank">Explore Dataset ↗</a></div>
-   <div class="resource"><h3>🤗 Hugging Face</h3><p>Access the deployed forecasting application.</p><a href="https://huggingface.co/spaces/sanachoudhary363/air-pollution-death-rate-forecasting" target="_blank">Open Live Space ↗</a></div>
-   <div class="resource"><h3>📄 Project Report</h3><p>Comprehensive project documentation.</p><span style="color:var(--muted);font-size:12px">Coming soon</span></div>
-   <div class="resource"><h3>🎤 Presentation</h3><p>Project slides and presentation materials.</p><span style="color:var(--muted);font-size:12px">Coming soon</span></div>
-   <div class="resource"><h3>▶ YouTube Video</h3><p>Project explanation and demonstration.</p><span style="color:var(--muted);font-size:12px">Coming soon</span></div>
+ </div>
+</section>
+
+<section id="resources">
+ <div class="container">
+  <div class="section-label">Project Links</div>
+  <h2 class="section-title">Explore Project Resources</h2>
+  <p class="section-desc">Access the source code, dataset, report, presentation and deployed application.</p>
+  <div class="resources" style="margin-top:30px">
+   <div class="resource">
+    <h3>💻 GitHub Repository</h3>
+    <p>Project source code, notebook and saved model files.</p>
+    <a href="https://github.com/sana-haroon/Air-pollution-deathRate-forecasting" target="_blank">View Repository ↗</a>
+   </div>
+   <div class="resource">
+    <h3>📊 Kaggle Dataset</h3>
+    <p>Original air pollution dataset used in this research.</p>
+    <a href="https://www.kaggle.com/datasets/pavan9065/air-pollution" target="_blank">Explore Dataset ↗</a>
+   </div>
+   <div class="resource">
+    <h3>🤗 Hugging Face</h3>
+    <p>Access the deployed forecasting application.</p>
+    <a href="https://huggingface.co/spaces/sanachoudhary363/air-pollution-death-rate-forecasting" target="_blank">Open Live Space ↗</a>
+   </div>
+   <div class="resource">
+    <h3>📄 Project Report</h3>
+    <p>Read or download the complete project report.</p>
+    <a href="https://github.com/sana-haroon/Air-pollution-deathRate-forecasting/blob/main/Air_Pollution_Death_Rate_Forecasting_Report.docx" target="_blank">View Report ↗</a>
+    <br>
+    <a href="https://raw.githubusercontent.com/sana-haroon/Air-pollution-deathRate-forecasting/main/Air_Pollution_Death_Rate_Forecasting_Report.docx" download>Download Report ↓</a>
+   </div>
+   <div class="resource">
+    <h3>🎤 Presentation</h3>
+    <p>Download the project presentation slides.</p>
+    <a href="https://raw.githubusercontent.com/sana-haroon/Air-pollution-deathRate-forecasting/main/AirGuard_AI_Deep_Learning_Presentation.pptx" download>Download Presentation ↓</a>
+   </div>
+   <div class="resource">
+    <h3>▶ YouTube Video</h3>
+    <p>Watch the project explanation and demonstration.</p>
+    <a href="https://youtu.be/zoi__KPSJY0" target="_blank">Watch on YouTube ↗</a>
+   </div>
   </div>
  </div>
 </section>
 
 <footer>
- <div class="container footer-inner">
-  <div><a href="#home" class="logo">Aero<span>Predict</span> AI</a><p>Air Pollution Death Rate Forecasting using Deep Learning.</p></div>
+ <div class="container">
+  <div class="logo">AeroPredict AI</div>
+  <p>Air Pollution Death Rate Forecasting using Deep Learning.</p>
   <p>Academic Deep Learning Semester Project · 2026</p>
   <p>© AeroPredict AI. All rights reserved.</p>
  </div>
 </footer>
 
-<div class="modal" id="authModal">
- <div class="modal-box">
-  <button class="close" onclick="closeModal()">×</button>
-  <h2 id="modalTitle">Welcome Back</h2>
-  <p id="modalDesc">Sign in to your AeroPredict account.</p>
-  <form id="authForm">
-   <input id="authName" type="text" placeholder="Full Name" style="display:none">
-   <input type="email" placeholder="Email Address" required>
-   <input type="password" placeholder="Password" required minlength="6">
-   <button type="submit" class="btn btn-primary" id="authSubmit">Login</button>
-  </form>
-  <p class="form-note">Authentication setup is coming next. Your account is not created by this preview form.</p>
- </div>
-</div>
-
-<script>
-function toggleMenu(){
- document.getElementById('navlinks').classList.toggle('open');
-}
-document.querySelectorAll('.navlinks a').forEach(a=>{
- a.addEventListener('click',()=>document.getElementById('navlinks').classList.remove('open'));
-});
-function openModal(type){
- const signup=type==='signup';
- document.getElementById('authModal').classList.add('active');
- document.getElementById('modalTitle').textContent=signup?'Create Your Account':'Welcome Back';
- document.getElementById('modalDesc').textContent=signup?'Join AeroPredict AI.':'Sign in to your AeroPredict account.';
- document.getElementById('authName').style.display=signup?'block':'none';
- document.getElementById('authName').required=signup;
- document.getElementById('authSubmit').textContent=signup?'Sign Up':'Login';
-}
-function closeModal(){
- document.getElementById('authModal').classList.remove('active');
-}
-document.getElementById('authForm').addEventListener('submit',function(e){
- e.preventDefault();
- alert('Authentication is not connected yet. Supabase setup is the next step.');
-});
-document.getElementById('authModal').addEventListener('click',function(e){
- if(e.target===this)closeModal();
-});
-</script>
 </body>
 </html>
-
